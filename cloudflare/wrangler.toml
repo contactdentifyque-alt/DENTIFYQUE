@@ -1,0 +1,8 @@
+name = "dentifyque-api"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dentifyque"
+database_id = "CREATE_D1_DATABASE_AND_REPLACE_THIS_ID"

@@ -27,7 +27,7 @@ export default {
   const url = new URL(request.url), path = url.pathname;
   if (request.method === "OPTIONS") return new Response(null,{status:204,headers:{"access-control-allow-origin":url.origin,"access-control-allow-methods":"GET,POST,PATCH,PUT,DELETE,OPTIONS","access-control-allow-headers":"Content-Type,Cf-Access-Jwt-Assertion","access-control-max-age":"86400"}});
   try {
-   if ((path === "/admin" || path === "/admin/") && request.method === "GET") { if (!(await isAdmin(request,env))) return json({error:"Unauthorized"},401); return env.ASSETS.fetch(new Request(new URL("/admin.html",request.url),request)); }
+   if ((path === "/admin" || path === "/admin/" || path === "/admin.html") && request.method === "GET") { if (!(await isAdmin(request,env))) return json({error:"Unauthorized"},401); return env.ASSETS.fetch(new Request(new URL("/admin.html",request.url),request)); }
    if (path === "/api/apply" && request.method === "POST") {
     const b = await request.json();
     const fields = ["full_name","email","professional_title","institution","city_country","biography","topic"];

@@ -1,6 +1,6 @@
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const json = (data, status=200) => new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
-const b64url = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+const b64url = s => { const v=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)), c => c.charCodeAt(0)); };
 const decode = s => JSON.parse(new TextDecoder().decode(b64url(s)));
 async function isAdmin(request, env) {
   const token = request.headers.get("Cf-Access-Jwt-Assertion");
@@ -36,7 +36,7 @@ export default {
       .bind(b.full_name.trim(),b.email.trim(),b.professional_title.trim(),b.institution.trim(),b.city_country.trim(),String(b.profile_url||"").slice(0,500),b.biography.trim(),b.topic.trim()).run();
     return json({ok:true,message:"Application received. Thank you."},201);
    }
-   if (path === "/api/content" && request.method === "GET") {
+   if (path === "/api/products" && request.method === "GET") {\n    const {results=[]}=await env.DB.prepare("SELECT id,name,category,description,image_url,specifications,availability,price FROM products ORDER BY updated_at DESC").all(); return json(results);\n   }\n   if (path === "/api/content" && request.method === "GET") {
     const {results=[]}=await env.DB.prepare("SELECT section,payload FROM content").all();
     return json(Object.fromEntries(results.map(x=>[x.section,JSON.parse(x.payload)])));
    }
@@ -64,12 +64,12 @@ export default {
     }
     if (path === "/api/admin/products" && request.method === "POST") {
       const b=await request.json(); if(!required(b.name,180)||!required(b.category,100)) return json({error:"Name and category are required."},400);
-      const r=await env.DB.prepare("INSERT INTO products(name,category,description,image_url,specifications,availability) VALUES(?,?,?,?,?,?)").bind(b.name.trim(),b.category.trim(),String(b.description||"").slice(0,5000),String(b.image_url||"").slice(0,1000),String(b.specifications||"").slice(0,5000),String(b.availability||"Enquire").slice(0,100)).run();
+      const r=await env.DB.prepare("INSERT INTO products(name,category,description,price,image_url,specifications,availability) VALUES(?,?,?,?,?,?,?)").bind(b.name.trim(),b.category.trim(),String(b.description||"").slice(0,5000),String(b.price||"").slice(0,100),String(b.image_url||"").slice(0,1000),String(b.specifications||"").slice(0,5000),String(b.availability||"Enquire").slice(0,100)).run();
       return json({ok:true,id:r.meta.last_row_id},201);
     }
     const productMatch=path.match(/^\/api\/admin\/products\/(\d+)$/);
     if (productMatch && request.method === "PATCH") {
-      const b=await request.json(); await env.DB.prepare("UPDATE products SET name=?,category=?,description=?,image_url=?,specifications=?,availability=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(String(b.name||"").slice(0,180),String(b.category||"").slice(0,100),String(b.description||"").slice(0,5000),String(b.image_url||"").slice(0,1000),String(b.specifications||"").slice(0,5000),String(b.availability||"Enquire").slice(0,100),Number(productMatch[1])).run(); return json({ok:true});
+      const b=await request.json(); await env.DB.prepare("UPDATE products SET name=?,category=?,description=?,price=?,image_url=?,specifications=?,availability=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(String(b.name||"").slice(0,180),String(b.category||"").slice(0,100),String(b.description||"").slice(0,5000),String(b.price||"").slice(0,100),String(b.image_url||"").slice(0,1000),String(b.specifications||"").slice(0,5000),String(b.availability||"Enquire").slice(0,100),Number(productMatch[1])).run(); return json({ok:true});
     }
     if (productMatch && request.method === "DELETE") { await env.DB.prepare("DELETE FROM products WHERE id=?").bind(Number(productMatch[1])).run(); return json({ok:true}); }
    }

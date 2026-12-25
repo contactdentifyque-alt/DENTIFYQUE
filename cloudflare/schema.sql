@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS products (
   name TEXT NOT NULL,
   category TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
+  price TEXT NOT NULL DEFAULT '',
   image_url TEXT,
   specifications TEXT NOT NULL DEFAULT '',
   availability TEXT NOT NULL DEFAULT 'Enquire',

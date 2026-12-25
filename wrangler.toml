@@ -1,0 +1,8 @@
+name = "dentifyque"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-25"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/admin", "/admin/", "/admin.html"]

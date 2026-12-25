@@ -36,7 +36,10 @@ export default {
       .bind(b.full_name.trim(),b.email.trim(),b.professional_title.trim(),b.institution.trim(),b.city_country.trim(),String(b.profile_url||"").slice(0,500),b.biography.trim(),b.topic.trim()).run();
     return json({ok:true,message:"Application received. Thank you."},201);
    }
-   if (path === "/api/products" && request.method === "GET") {\n    const {results=[]}=await env.DB.prepare("SELECT id,name,category,description,image_url,specifications,availability,price FROM products ORDER BY updated_at DESC").all(); return json(results);\n   }\n   if (path === "/api/content" && request.method === "GET") {
+   if (path === "/api/products" && request.method === "GET") {
+    const {results=[]}=await env.DB.prepare("SELECT id,name,category,description,image_url,specifications,availability,price FROM products ORDER BY updated_at DESC").all(); return json(results);
+   }
+   if (path === "/api/content" && request.method === "GET") {
     const {results=[]}=await env.DB.prepare("SELECT section,payload FROM content").all();
     return json(Object.fromEntries(results.map(x=>[x.section,JSON.parse(x.payload)])));
    }
